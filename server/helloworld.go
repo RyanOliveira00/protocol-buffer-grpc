@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"log"
 
 	pb "protocol-buffer-grpc/proto"
@@ -12,5 +13,31 @@ func (s *Server) SayHello(ctx context.Context, request *pb.HelloRequest) (*pb.He
 
 	return &pb.HelloReply{
 		Message: "Hello " + request.Name,
+	}, nil
+}
+
+func (s *Server) Greet(ctx context.Context, request *pb.GreetRequest) (*pb.GreetResponse, error) {
+	log.Printf("Greet call received")
+
+	user := request.GetUser()
+
+	var greeting string
+	switch request.GetType() {
+	case pb.GreetingType_FORMAL:
+		greeting = fmt.Sprintf("Good day, %s! Welcome to our system", user.GetName())
+	case pb.GreetingType_INFORMAL:
+		greeting = fmt.Sprintf("Hey %s! Glad to see you here", user.GetName())
+	default:
+		greeting = fmt.Sprintf("Hello %s!", user.GetName())
+	}
+
+	if user.GetIsActive() {
+		greeting += "It`s great to know you are active"
+	} else {
+		greeting += "Looks like you`re currently inactive"
+	}
+
+	return &pb.GreetResponse{
+		Message: greeting,
 	}, nil
 }
