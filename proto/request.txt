@@ -1,0 +1,11 @@
+type: 0
+users: [{
+	name: "John",
+	age: 29
+}, {
+	name: "Jane",
+	age: 28
+}]
+
+
+Wire Format
