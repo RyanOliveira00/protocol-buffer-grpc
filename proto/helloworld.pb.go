@@ -162,7 +162,7 @@ type UserDetails struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	Age           uint32                 `protobuf:"varint,2,opt,name=age,proto3" json:"age,omitempty"`
-	IsActive      bool                   `protobuf:"varint,3,opt,name=is_active,json=isActive,proto3" json:"is_active,omitempty"`
+	IsActive      *bool                  `protobuf:"varint,3,opt,name=is_active,json=isActive,proto3,oneof" json:"is_active,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -212,8 +212,8 @@ func (x *UserDetails) GetAge() uint32 {
 }
 
 func (x *UserDetails) GetIsActive() bool {
-	if x != nil {
-		return x.IsActive
+	if x != nil && x.IsActive != nil {
+		return *x.IsActive
 	}
 	return false
 }
@@ -221,7 +221,7 @@ func (x *UserDetails) GetIsActive() bool {
 type GreetRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Type          GreetingType           `protobuf:"varint,1,opt,name=type,proto3,enum=helloworld.GreetingType" json:"type,omitempty"`
-	User          *UserDetails           `protobuf:"bytes,2,opt,name=user,proto3" json:"user,omitempty"`
+	Users         []*UserDetails         `protobuf:"bytes,2,rep,name=users,proto3" json:"users,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -263,16 +263,16 @@ func (x *GreetRequest) GetType() GreetingType {
 	return GreetingType_FORMAL
 }
 
-func (x *GreetRequest) GetUser() *UserDetails {
+func (x *GreetRequest) GetUsers() []*UserDetails {
 	if x != nil {
-		return x.User
+		return x.Users
 	}
 	return nil
 }
 
 type GreetResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Message       string                 `protobuf:"bytes,1,opt,name=message,proto3" json:"message,omitempty"`
+	Messages      map[string]string      `protobuf:"bytes,1,rep,name=messages,proto3" json:"messages,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -307,11 +307,11 @@ func (*GreetResponse) Descriptor() ([]byte, []int) {
 	return file_proto_helloworld_proto_rawDescGZIP(), []int{4}
 }
 
-func (x *GreetResponse) GetMessage() string {
+func (x *GreetResponse) GetMessages() map[string]string {
 	if x != nil {
-		return x.Message
+		return x.Messages
 	}
-	return ""
+	return nil
 }
 
 var File_proto_helloworld_proto protoreflect.FileDescriptor
@@ -324,16 +324,21 @@ const file_proto_helloworld_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tR\x04name\"&\n" +
 	"\n" +
 	"HelloReply\x12\x18\n" +
-	"\amessage\x18\x01 \x01(\tR\amessage\"P\n" +
+	"\amessage\x18\x01 \x01(\tR\amessage\"c\n" +
 	"\vUserDetails\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x10\n" +
-	"\x03age\x18\x02 \x01(\rR\x03age\x12\x1b\n" +
-	"\tis_active\x18\x03 \x01(\bR\bisActive\"i\n" +
+	"\x03age\x18\x02 \x01(\rR\x03age\x12 \n" +
+	"\tis_active\x18\x03 \x01(\bH\x00R\bisActive\x88\x01\x01B\f\n" +
+	"\n" +
+	"_is_active\"k\n" +
 	"\fGreetRequest\x12,\n" +
-	"\x04type\x18\x01 \x01(\x0e2\x18.helloworld.GreetingTypeR\x04type\x12+\n" +
-	"\x04user\x18\x02 \x01(\v2\x17.helloworld.UserDetailsR\x04user\")\n" +
-	"\rGreetResponse\x12\x18\n" +
-	"\amessage\x18\x01 \x01(\tR\amessage*9\n" +
+	"\x04type\x18\x01 \x01(\x0e2\x18.helloworld.GreetingTypeR\x04type\x12-\n" +
+	"\x05users\x18\x02 \x03(\v2\x17.helloworld.UserDetailsR\x05users\"\x91\x01\n" +
+	"\rGreetResponse\x12C\n" +
+	"\bmessages\x18\x01 \x03(\v2'.helloworld.GreetResponse.MessagesEntryR\bmessages\x1a;\n" +
+	"\rMessagesEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01*9\n" +
 	"\fGreetingType\x12\n" +
 	"\n" +
 	"\x06FORMAL\x10\x00\x12\v\n" +
@@ -356,7 +361,7 @@ func file_proto_helloworld_proto_rawDescGZIP() []byte {
 }
 
 var file_proto_helloworld_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_proto_helloworld_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_proto_helloworld_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_proto_helloworld_proto_goTypes = []any{
 	(GreetingType)(0),     // 0: helloworld.GreetingType
 	(*HelloRequest)(nil),  // 1: helloworld.HelloRequest
@@ -364,19 +369,21 @@ var file_proto_helloworld_proto_goTypes = []any{
 	(*UserDetails)(nil),   // 3: helloworld.UserDetails
 	(*GreetRequest)(nil),  // 4: helloworld.GreetRequest
 	(*GreetResponse)(nil), // 5: helloworld.GreetResponse
+	nil,                   // 6: helloworld.GreetResponse.MessagesEntry
 }
 var file_proto_helloworld_proto_depIdxs = []int32{
 	0, // 0: helloworld.GreetRequest.type:type_name -> helloworld.GreetingType
-	3, // 1: helloworld.GreetRequest.user:type_name -> helloworld.UserDetails
-	1, // 2: helloworld.Greeter.SayHello:input_type -> helloworld.HelloRequest
-	4, // 3: helloworld.Greeter.Greet:input_type -> helloworld.GreetRequest
-	2, // 4: helloworld.Greeter.SayHello:output_type -> helloworld.HelloReply
-	5, // 5: helloworld.Greeter.Greet:output_type -> helloworld.GreetResponse
-	4, // [4:6] is the sub-list for method output_type
-	2, // [2:4] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	3, // 1: helloworld.GreetRequest.users:type_name -> helloworld.UserDetails
+	6, // 2: helloworld.GreetResponse.messages:type_name -> helloworld.GreetResponse.MessagesEntry
+	1, // 3: helloworld.Greeter.SayHello:input_type -> helloworld.HelloRequest
+	4, // 4: helloworld.Greeter.Greet:input_type -> helloworld.GreetRequest
+	2, // 5: helloworld.Greeter.SayHello:output_type -> helloworld.HelloReply
+	5, // 6: helloworld.Greeter.Greet:output_type -> helloworld.GreetResponse
+	5, // [5:7] is the sub-list for method output_type
+	3, // [3:5] is the sub-list for method input_type
+	3, // [3:3] is the sub-list for extension type_name
+	3, // [3:3] is the sub-list for extension extendee
+	0, // [0:3] is the sub-list for field type_name
 }
 
 func init() { file_proto_helloworld_proto_init() }
@@ -384,13 +391,14 @@ func file_proto_helloworld_proto_init() {
 	if File_proto_helloworld_proto != nil {
 		return
 	}
+	file_proto_helloworld_proto_msgTypes[2].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_helloworld_proto_rawDesc), len(file_proto_helloworld_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   5,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

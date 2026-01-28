@@ -19,25 +19,34 @@ func (s *Server) SayHello(ctx context.Context, request *pb.HelloRequest) (*pb.He
 func (s *Server) Greet(ctx context.Context, request *pb.GreetRequest) (*pb.GreetResponse, error) {
 	log.Printf("Greet call received")
 
-	user := request.GetUser()
+	messages := make(map[string]string)
 
-	var greeting string
-	switch request.GetType() {
-	case pb.GreetingType_FORMAL:
-		greeting = fmt.Sprintf("Good day, %s! Welcome to our system", user.GetName())
-	case pb.GreetingType_INFORMAL:
-		greeting = fmt.Sprintf("Hey %s! Glad to see you here", user.GetName())
-	default:
-		greeting = fmt.Sprintf("Hello %s!", user.GetName())
-	}
+	// user := request.GetUser()
+	for _, user := range request.GetUsers() {
 
-	if user.GetIsActive() {
-		greeting += "It`s great to know you are active"
-	} else {
-		greeting += "Looks like you`re currently inactive"
+		var greeting string
+		switch request.GetType() {
+		case pb.GreetingType_FORMAL:
+			greeting = fmt.Sprintf("Good day, %s! Welcome to our system", user.GetName())
+		case pb.GreetingType_INFORMAL:
+			greeting = fmt.Sprintf("Hey %s! Glad to see you here", user.GetName())
+		default:
+			greeting = fmt.Sprintf("Hello %s!", user.GetName())
+		}
+
+		if user.IsActive != nil {
+			if user.GetIsActive() {
+				greeting += "It`s great to know you are active"
+			} else {
+				greeting += "Looks like you`re currently inactive"
+			}
+		}
+
+		messages[user.GetName()] = greeting
 	}
 
 	return &pb.GreetResponse{
-		Message: greeting,
+		Messages: messages,
 	}, nil
+
 }
