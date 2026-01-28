@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package helloworld;
+
+option go_package = "protocol-buffer-grpc/proto";
+
+message HelloRequest {
+  string name = 1;
+}
+
+message HelloReply {
+  string message = 1;
+}
+
+enum GreetingType {
+  option allow_alias = true;
+  FORMAL = 0;
+  UNKNOWN = 0;
+  INFORMAL = 1;
+}
+
+message UserDetails {
+  string name = 1;
+  uint32 birth_year = 2;
+  optional bool is_active = 3;
+}
+
+message GreetRequest {
+  GreetingType type = 1;
+  repeated UserDetails users = 2;
+}
+
+message GreetResponse {
+  map<string, string> messages = 1;
+}
+
+service Greeter {
+  rpc SayHello(HelloRequest) returns (HelloReply) {}
+  rpc Greet(GreetRequest) returns (GreetResponse) {}
+}

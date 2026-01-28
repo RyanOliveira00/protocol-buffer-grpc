@@ -161,7 +161,7 @@ func (x *HelloReply) GetMessage() string {
 type UserDetails struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	Age           uint32                 `protobuf:"varint,2,opt,name=age,proto3" json:"age,omitempty"`
+	BirthYear     *uint32                `protobuf:"varint,4,opt,name=birth_year,json=birthYear,proto3,oneof" json:"birth_year,omitempty"`
 	IsActive      *bool                  `protobuf:"varint,3,opt,name=is_active,json=isActive,proto3,oneof" json:"is_active,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -204,9 +204,9 @@ func (x *UserDetails) GetName() string {
 	return ""
 }
 
-func (x *UserDetails) GetAge() uint32 {
-	if x != nil {
-		return x.Age
+func (x *UserDetails) GetBirthYear() uint32 {
+	if x != nil && x.BirthYear != nil {
+		return *x.BirthYear
 	}
 	return 0
 }
@@ -324,13 +324,15 @@ const file_proto_helloworld_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tR\x04name\"&\n" +
 	"\n" +
 	"HelloReply\x12\x18\n" +
-	"\amessage\x18\x01 \x01(\tR\amessage\"c\n" +
+	"\amessage\x18\x01 \x01(\tR\amessage\"\x8a\x01\n" +
 	"\vUserDetails\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\x12\x10\n" +
-	"\x03age\x18\x02 \x01(\rR\x03age\x12 \n" +
-	"\tis_active\x18\x03 \x01(\bH\x00R\bisActive\x88\x01\x01B\f\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\"\n" +
 	"\n" +
-	"_is_active\"k\n" +
+	"birth_year\x18\x04 \x01(\rH\x00R\tbirthYear\x88\x01\x01\x12 \n" +
+	"\tis_active\x18\x03 \x01(\bH\x01R\bisActive\x88\x01\x01B\r\n" +
+	"\v_birth_yearB\f\n" +
+	"\n" +
+	"_is_activeJ\x04\b\x02\x10\x03\"k\n" +
 	"\fGreetRequest\x12,\n" +
 	"\x04type\x18\x01 \x01(\x0e2\x18.helloworld.GreetingTypeR\x04type\x12-\n" +
 	"\x05users\x18\x02 \x03(\v2\x17.helloworld.UserDetailsR\x05users\"\x91\x01\n" +

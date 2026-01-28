@@ -42,6 +42,10 @@ func (s *Server) Greet(ctx context.Context, request *pb.GreetRequest) (*pb.Greet
 			}
 		}
 
+		if user.BirthYear != nil {
+			greeting += fmt.Sprintf("Birth year: %d", user.GetBirthYear())
+		}
+
 		messages[user.GetName()] = greeting
 	}
 

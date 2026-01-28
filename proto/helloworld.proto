@@ -20,8 +20,9 @@ enum GreetingType {
 }
 
 message UserDetails {
+  reserved 2;
   string name = 1;
-  uint32 age = 2;
+  optional uint32 birth_year = 4;
   optional bool is_active = 3;
 }
 
